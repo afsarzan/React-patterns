@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>React Patterns — Video Resource Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #08090d;
+        --bg2: #0f1117;
+        --bg3: #161820;
+        --border: rgba(255, 255, 255, 0.07);
+        --border-hover: rgba(255, 255, 255, 0.14);
+        --text-primary: #f0f0f5;
+        --text-secondary: #8a8b9a;
+        --text-muted: #4a4b5a;
+        --m1: #00d9a0;
+        --m1-dim: rgba(0, 217, 160, 0.1);
+        --m1-glow: rgba(0, 217, 160, 0.2);
+        --m2: #9f7aea;
+        --m2-dim: rgba(159, 122, 234, 0.1);
+        --m2-glow: rgba(159, 122, 234, 0.2);
+        --m3: #f6ad55;
+        --m3-dim: rgba(246, 173, 85, 0.1);
+        --m3-glow: rgba(246, 173, 85, 0.2);
+        --m4: #fc8181;
+        --m4-dim: rgba(252, 129, 129, 0.1);
+        --m4-glow: rgba(252, 129, 129, 0.2);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text-primary);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 15px;
+        line-height: 1.6;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* dot grid background */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background-image: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.04) 1px,
+          transparent 1px
+        );
+        background-size: 28px 28px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ambient glow blobs */
+      .blob {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(120px);
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.12;
+      }
+      .blob-1 {
+        width: 500px;
+        height: 500px;
+        top: -200px;
+        left: -150px;
+        background: var(--m1);
+      }
+      .blob-2 {
+        width: 400px;
+        height: 400px;
+        top: 30%;
+        right: -150px;
+        background: var(--m2);
+      }
+      .blob-3 {
+        width: 350px;
+        height: 350px;
+        bottom: 10%;
+        left: 30%;
+        background: var(--m3);
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 0 24px 80px;
+      }
+
+      /* ── HEADER ── */
+      header {
+        position: relative;
+        padding: 80px 0 60px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 64px;
+      }
+
+      .header-label {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .header-label::before {
+        content: '';
+        display: block;
+        width: 24px;
+        height: 1px;
+        background: var(--text-muted);
+      }
+
+      h1 {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: clamp(38px, 6vw, 62px);
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        color: var(--text-primary);
+        margin-bottom: 20px;
+      }
+
+      h1 span {
+        background: linear-gradient(135deg, var(--m1) 0%, #61dfff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .header-desc {
+        font-size: 16px;
+        font-weight: 300;
+        color: var(--text-secondary);
+        max-width: 520px;
+        line-height: 1.7;
+        margin-bottom: 36px;
+      }
+
+      .header-stats {
+        display: flex;
+        gap: 32px;
+        flex-wrap: wrap;
+      }
+
+      .stat {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .stat-num {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 26px;
+        color: var(--text-primary);
+      }
+
+      .stat-label {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        text-transform: uppercase;
+      }
+
+      .stat-divider {
+        width: 1px;
+        background: var(--border);
+        align-self: stretch;
+      }
+
+      /* ── LEGEND ── */
+      .legend {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 32px;
+        padding: 16px 20px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .legend-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      /* ── MODULE SECTIONS ── */
+      .module {
+        margin-bottom: 32px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        overflow: hidden;
+        transition: border-color 0.2s;
+      }
+
+      .module:hover {
+        border-color: var(--border-hover);
+      }
+
+      .mod-header {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 22px 26px;
+        cursor: pointer;
+        user-select: none;
+        background: var(--bg2);
+        transition: background 0.2s;
+        position: relative;
+      }
+
+      .mod-header::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        border-radius: 3px 0 0 3px;
+      }
+
+      .mod-header:hover {
+        background: var(--bg3);
+      }
+
+      .mod-num {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        color: var(--text-muted);
+        flex-shrink: 0;
+        min-width: 28px;
+      }
+
+      .mod-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+
+      .mod-text {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .mod-title {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 17px;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        margin-bottom: 3px;
+      }
+
+      .mod-sub {
+        font-size: 12px;
+        font-weight: 300;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mod-badge {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .mod-chevron {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .mod-chevron svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .module.open .mod-chevron {
+        transform: rotate(180deg);
+      }
+
+      /* module color theming */
+      .m1 .mod-header::before {
+        background: var(--m1);
+      }
+      .m1 .mod-icon {
+        background: var(--m1-dim);
+        color: var(--m1);
+      }
+      .m1 .mod-badge {
+        background: var(--m1-dim);
+        color: var(--m1);
+        border: 1px solid rgba(0, 217, 160, 0.2);
+      }
+
+      .m2 .mod-header::before {
+        background: var(--m2);
+      }
+      .m2 .mod-icon {
+        background: var(--m2-dim);
+        color: var(--m2);
+      }
+      .m2 .mod-badge {
+        background: var(--m2-dim);
+        color: var(--m2);
+        border: 1px solid rgba(159, 122, 234, 0.2);
+      }
+
+      .m3 .mod-header::before {
+        background: var(--m3);
+      }
+      .m3 .mod-icon {
+        background: var(--m3-dim);
+        color: var(--m3);
+      }
+      .m3 .mod-badge {
+        background: var(--m3-dim);
+        color: var(--m3);
+        border: 1px solid rgba(246, 173, 85, 0.2);
+      }
+
+      .m4 .mod-header::before {
+        background: var(--m4);
+      }
+      .m4 .mod-icon {
+        background: var(--m4-dim);
+        color: var(--m4);
+      }
+      .m4 .mod-badge {
+        background: var(--m4-dim);
+        color: var(--m4);
+        border: 1px solid rgba(252, 129, 129, 0.2);
+      }
+
+      /* ── BODY (collapsible) ── */
+      .mod-body {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+        background: var(--bg);
+      }
+
+      .module.open .mod-body {
+        max-height: 1400px;
+      }
+
+      /* ── TOPIC ROWS ── */
+      .topic-row {
+        display: grid;
+        grid-template-columns: 28px 1fr auto auto;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 26px;
+        border-top: 1px solid var(--border);
+        transition: background 0.15s;
+      }
+
+      .topic-row:hover {
+        background: var(--bg2);
+      }
+
+      .topic-idx {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        color: var(--text-muted);
+        text-align: right;
+      }
+
+      .topic-name {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--text-secondary);
+        transition: color 0.15s;
+      }
+
+      .topic-row:hover .topic-name {
+        color: var(--text-primary);
+      }
+
+      .topic-src {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        color: var(--text-muted);
+        text-align: right;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 160px;
+      }
+
+      .vid-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+        font-family: 'IBM Plex Mono', monospace;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.2s;
+        flex-shrink: 0;
+      }
+
+      .vid-btn svg {
+        width: 13px;
+        height: 13px;
+        flex-shrink: 0;
+      }
+
+      .btn-watch {
+        background: rgba(0, 217, 160, 0.08);
+        color: var(--m1);
+        border: 1px solid rgba(0, 217, 160, 0.2);
+      }
+      .btn-watch:hover {
+        background: rgba(0, 217, 160, 0.16);
+        border-color: rgba(0, 217, 160, 0.4);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(0, 217, 160, 0.15);
+      }
+
+      .btn-search {
+        background: rgba(97, 223, 255, 0.06);
+        color: #61dfff;
+        border: 1px solid rgba(97, 223, 255, 0.15);
+      }
+      .btn-search:hover {
+        background: rgba(97, 223, 255, 0.12);
+        border-color: rgba(97, 223, 255, 0.3);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(97, 223, 255, 0.1);
+      }
+
+      /* ── FOOTER ── */
+      footer {
+        margin-top: 80px;
+        padding-top: 32px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: gap;
+        gap: 16px;
+      }
+
+      .footer-left {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        color: var(--text-muted);
+        letter-spacing: 0.08em;
+      }
+
+      .footer-right {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--m1);
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(0.85);
+        }
+      }
+
+      /* ── PAGE LOAD ANIMATION ── */
+      .module {
+        opacity: 0;
+        transform: translateY(16px);
+        animation: fadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+      .module:nth-child(1) {
+        animation-delay: 0.05s;
+      }
+      .module:nth-child(2) {
+        animation-delay: 0.12s;
+      }
+      .module:nth-child(3) {
+        animation-delay: 0.19s;
+      }
+      .module:nth-child(4) {
+        animation-delay: 0.26s;
+      }
+
+      header {
+        opacity: 0;
+        animation: fadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0s forwards;
+      }
+      .legend {
+        opacity: 0;
+        animation: fadeUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.03s forwards;
+      }
+      footer {
+        opacity: 0;
+        animation: fadeUp 0.4s 0.35s forwards;
+      }
+
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 600px) {
+        .topic-row {
+          grid-template-columns: 20px 1fr auto;
+        }
+        .topic-src {
+          display: none;
+        }
+        .header-stats {
+          gap: 20px;
+        }
+        .stat-divider {
+          display: none;
+        }
+        h1 {
+          font-size: 34px;
+        }
+      }
+
+      /* ── EXPAND ALL TOGGLE ── */
+      .controls {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 16px;
+      }
+
+      .toggle-all {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        background: none;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 6px 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .toggle-all:hover {
+        color: var(--text-primary);
+        border-color: var(--border-hover);
+        background: var(--bg2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <main>
+      <header>
+        <p class="header-label">Video Resource Guide</p>
+        <h1>React <span>Patterns</span><br />Course</h1>
+        <p class="header-desc">
+          Curated YouTube videos mapped to every lesson across all four modules
+          — from foundational hooks to advanced UI patterns.
+        </p>
+        <div class="header-stats">
+          <div class="stat">
+            <span class="stat-num">4</span>
+            <span class="stat-label">Modules</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-num">36</span>
+            <span class="stat-label">Lessons</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-num">123</span>
+            <span class="stat-label">Tasks</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-num">11</span>
+            <span class="stat-label">Videos found</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-dot" style="background: var(--m1)"></span>
+          Direct video link
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background: #61dfff"></span>
+          Pre-filled YouTube search
+        </div>
+        <div
+          class="legend-item"
+          style="
+            margin-left: auto;
+            font-style: italic;
+            font-size: 11px;
+            color: var(--text-muted);
+          "
+        >
+          Click a module header to expand
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="toggle-all" id="toggleAll" onclick="toggleAll()">
+          Expand All
+        </button>
+      </div>
+
+      <!-- ═══ MODULE 1 ═══ -->
+      <div class="module m1" id="mod1">
+        <div class="mod-header" onclick="toggleMod('mod1')">
+          <span class="mod-num">01</span>
+          <div class="mod-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              width="20"
+              height="20"
+            >
+              <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              <path d="M2 17l10 5 10-5" />
+              <path d="M2 12l10 5 10-5" />
+            </svg>
+          </div>
+          <div class="mod-text">
+            <div class="mod-title">Foundational Patterns</div>
+            <div class="mod-sub">
+              Custom hooks · State management · Component organization
+            </div>
+          </div>
+          <span class="mod-badge">5 lessons · 22 tasks</span>
+          <div class="mod-chevron">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+        </div>
+        <div class="mod-body">
+          <div class="topic-row">
+            <span class="topic-idx">1</span>
+            <span class="topic-name">What are Design Patterns?</span>
+            <span class="topic-src">Web Dev Simplified</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=tv-_1er1mWI"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">2</span>
+            <span class="topic-name">Custom Hooks</span>
+            <span class="topic-src">Cosden Solutions · Feb 2024</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=I2Bgi0Qcdvc"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">3</span>
+            <span class="topic-name">Lifting State Up</span>
+            <span class="topic-src">React Beginners Tutorial</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=yI8eD4J_TFw"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">4</span>
+            <span class="topic-name">Colocating State</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+colocating+state+tutorial"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">5</span>
+            <span class="topic-name">State Machine Pattern</span>
+            <span class="topic-src">XState in React · Jan 2023</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=IBpHyuyQoWo"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ MODULE 2 ═══ -->
+      <div class="module m2" id="mod2">
+        <div class="mod-header" onclick="toggleMod('mod2')">
+          <span class="mod-num">02</span>
+          <div class="mod-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              width="20"
+              height="20"
+            >
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+          </div>
+          <div class="mod-text">
+            <div class="mod-title">Component Patterns</div>
+            <div class="mod-sub">
+              Composition · Scalable architectures · Design principles
+            </div>
+          </div>
+          <span class="mod-badge">10 lessons · 33 tasks</span>
+          <div class="mod-chevron">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+        </div>
+        <div class="mod-body">
+          <div class="topic-row">
+            <span class="topic-idx">1</span>
+            <span class="topic-name">Single Responsibility Principle</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+single+responsibility+principle+components"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">2</span>
+            <span class="topic-name"
+              >Presentational vs Container Components</span
+            >
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+presentational+vs+container+components"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">3</span>
+            <span class="topic-name">Smart vs Dumb Components</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+smart+dumb+components+pattern"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">4</span>
+            <span class="topic-name">Children Pattern</span>
+            <span class="topic-src">React Tutorial · May 2023</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=q5tK0JUQZLc"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">5</span>
+            <span class="topic-name">Function Children Pattern</span>
+            <span class="topic-src">Design Patterns · Feb 2024</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=SePeEFeFby8"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">6</span>
+            <span class="topic-name">Render Props Pattern</span>
+            <span class="topic-src">July 2024</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=uCDm0tIEG6U"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">7</span>
+            <span class="topic-name">Compound Components Pattern</span>
+            <span class="topic-src">Cosden Solutions · Jun 2024</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=N_WgBU3S9W8"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">8</span>
+            <span class="topic-name">Higher-Order Components</span>
+            <span class="topic-src">Sep 2024</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=ZeNHbHtKNFo"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">9</span>
+            <span class="topic-name">Dynamic Component Loading</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+lazy+loading+dynamic+components+React.lazy"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">10</span>
+            <span class="topic-name">Virtualization Pattern</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+virtualization+react-window+tutorial"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ MODULE 3 ═══ -->
+      <div class="module m3" id="mod3">
+        <div class="mod-header" onclick="toggleMod('mod3')">
+          <span class="mod-num">03</span>
+          <div class="mod-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              width="20"
+              height="20"
+            >
+              <path
+                d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"
+              />
+            </svg>
+          </div>
+          <div class="mod-text">
+            <div class="mod-title">Hook Patterns</div>
+            <div class="mod-sub">
+              Advanced hooks · State optimization · Performance
+            </div>
+          </div>
+          <span class="mod-badge">14 lessons · 45 tasks</span>
+          <div class="mod-chevron">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+        </div>
+        <div class="mod-body">
+          <div class="topic-row">
+            <span class="topic-idx">1</span>
+            <span class="topic-name">Deriving State</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+deriving+state+from+props+hooks"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">2</span>
+            <span class="topic-name">Debounce</span>
+            <span class="topic-src">Dave Gray · Feb 2023</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=MHm-2YmWEek"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">3</span>
+            <span class="topic-name"
+              >Prioritize rendering with useDeferredValue</span
+            >
+            <span class="topic-src">Web Dev Simplified</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=jCGMedd6IWA"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">4</span>
+            <span class="topic-name"
+              >Interrupt rendering with useTransition</span
+            >
+            <span class="topic-src">Academind · 2022</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=lDukIAymutM"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">5</span>
+            <span class="topic-name">Effect Separation Pattern</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+useEffect+separation+pattern+best+practices"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">6</span>
+            <span class="topic-name">First Render Detection</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+detect+first+render+useRef+hook+pattern"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">7</span>
+            <span class="topic-name">Custom Hook Composition</span>
+            <span class="topic-src">Cosden Solutions · Feb 2024</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=I2Bgi0Qcdvc"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">8</span>
+            <span class="topic-name">Context Selector</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+context+selector+pattern+performance"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">9</span>
+            <span class="topic-name">UseImperativeHandle</span>
+            <span class="topic-src">Cosden Solutions · Aug 2023</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=ndVIEMasBl8"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">10</span>
+            <span class="topic-name">Latest Ref Pattern</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+latest+ref+pattern+useRef+stale+closure"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">11</span>
+            <span class="topic-name">Abandon Render Pattern</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+abandon+render+pattern+abort+controller"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">12</span>
+            <span class="topic-name">Use Hook with Context</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+custom+hook+with+context+pattern"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">13</span>
+            <span class="topic-name">Use Hook with Promises</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+custom+hook+with+promises+async+pattern"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">14</span>
+            <span class="topic-name">useEffectEvent Pattern</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+useEffectEvent+hook+pattern+2024"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ MODULE 4 ═══ -->
+      <div class="module m4" id="mod4">
+        <div class="mod-header" onclick="toggleMod('mod4')">
+          <span class="mod-num">04</span>
+          <div class="mod-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              width="20"
+              height="20"
+            >
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8" />
+              <path d="M12 17v4" />
+            </svg>
+          </div>
+          <div class="mod-text">
+            <div class="mod-title">UI Patterns</div>
+            <div class="mod-sub">
+              Loading states · Error handling · Proven UI patterns
+            </div>
+          </div>
+          <span class="mod-badge">7 lessons · 23 tasks</span>
+          <div class="mod-chevron">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+        </div>
+        <div class="mod-body">
+          <div class="topic-row">
+            <span class="topic-idx">1</span>
+            <span class="topic-name">Error Boundary Pattern</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+error+boundary+tutorial+2024"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">2</span>
+            <span class="topic-name">Guard Clause Rendering</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+guard+clause+conditional+rendering+pattern"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">3</span>
+            <span class="topic-name">Skeleton & Placeholder Pattern</span>
+            <span class="topic-src">Dec 2023</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=OEPpwkwOhBU"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">4</span>
+            <span class="topic-name">Empty State Pattern</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+empty+state+pattern+UI+design"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">5</span>
+            <span class="topic-name">Optimistic UI Updates</span>
+            <span class="topic-src">useOptimistic · Nov 2025</span>
+            <a
+              class="vid-btn btn-watch"
+              href="https://www.youtube.com/watch?v=x03yX-yNxas"
+              target="_blank"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              Watch
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">6</span>
+            <span class="topic-name">Partial Rendering of Available Data</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+partial+rendering+suspense+streaming+data"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <div class="topic-row">
+            <span class="topic-idx">7</span>
+            <span class="topic-name">Variant Pattern</span>
+            <span class="topic-src">YouTube search</span>
+            <a
+              class="vid-btn btn-search"
+              href="https://www.youtube.com/results?search_query=react+variant+pattern+component+design+cva"
+              target="_blank"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <span class="footer-left"
+          >React Patterns · Video Resource Guide · 2024–2026</span
+        >
+        <div class="footer-right">
+          <span class="status-dot"></span>
+          36 lessons across 4 modules
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      function toggleMod(id) {
+        var el = document.getElementById(id);
+        el.classList.toggle('open');
+      }
+
+      var allOpen = false;
+      function toggleAll() {
+        allOpen = !allOpen;
+        document.querySelectorAll('.module').forEach(function (m) {
+          if (allOpen) m.classList.add('open');
+          else m.classList.remove('open');
+        });
+        document.getElementById('toggleAll').textContent = allOpen
+          ? 'Collapse All'
+          : 'Expand All';
+      }
+    </script>
+  </body>
+</html>
